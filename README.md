@@ -1,6 +1,6 @@
 # 🔐 BitwardenDecrypt
 
-A .NET 10 command-line tool for decrypting Bitwarden `data.json` files and password-protected encrypted JSON exports. Decryption runs locally, and the result can be printed as JSON or saved to a file.
+A .NET 11 command-line tool for decrypting Bitwarden `data.json` files and password-protected encrypted JSON exports. Decryption runs locally, and the result can be printed as JSON or saved to a file.
 
 ## 🙏 Acknowledgements
 
@@ -17,10 +17,10 @@ If a local file contains multiple accounts, the tool prompts you to select one. 
 
 ## 🛠️ Build
 
-Install the [.NET 10 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/10.0), then run from the repository root:
+Install the [.NET 11 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/11.0), then run from the repository root:
 
 ```bash
-dotnet build BitwardenDecrypt.sln
+dotnet build BitwardenDecrypt.slnx
 ```
 
 ## 🧪 Tests
@@ -28,7 +28,7 @@ dotnet build BitwardenDecrypt.sln
 The test suite uses synthetic vault data and does not require real credentials.
 
 ```bash
-dotnet test BitwardenDecrypt.sln
+dotnet test BitwardenDecrypt.Tests/BitwardenDecrypt.Tests.csproj
 ```
 
 ## 🚀 Usage
