@@ -1,8 +1,6 @@
-﻿using BitwardenDecryptor.Core.VaultParsing;
+using BitwardenDecryptor.Core.VaultParsing;
 using BitwardenDecryptor.Core.VaultParsing.FormatParsers;
 using System.CommandLine;
-using System.Text;
-using System.Text.Json.Nodes;
 
 namespace BitwardenDecryptor.Core;
 
@@ -23,46 +21,51 @@ public static class Program
 
         DecryptionOrchestrator orchestrator = new(protectedKeyDecryptor, userInteractor, vaultParser);
 
-        RootCommand rootCommand = BuildCommandLine(orchestrator);
-
-        return rootCommand.Invoke(args);
+        return BuildCommandLine(orchestrator).Parse(args).Invoke();
     }
 
     private static RootCommand BuildCommandLine(DecryptionOrchestrator orchestrator)
     {
         RootCommand rootCommand = new("Decrypts an encrypted Bitwarden data.json file.");
 
-        Argument<string> inputFileArgument = new(
-            name: "inputfile",
-            description: "Path to the Bitwarden data.json file.",
-            getDefaultValue: () => "data.json");
+        Argument<string> inputFileArgument = new("inputfile")
+        {
+            Description = "Path to the Bitwarden data.json file.",
+            DefaultValueFactory = _ => "data.json"
+        };
 
-        Option<bool> includeSendsOption = new(
-            name: "--includesends",
-            description: "Include Sends in the output.");
+        Option<bool> includeSendsOption = new("--includesends")
+        {
+            Description = "Include Sends in the output."
+        };
 
-        Option<string?> outputFileOption = new(
-            name: "--output",
-            description: "Write decrypted output to file. Will overwrite if file exists.");
+        Option<string?> outputFileOption = new("--output")
+        {
+            Description = "Write decrypted output to file. Will overwrite if file exists."
+        };
 
-        Option<bool> saveOption = new(
-            name: "--save",
-            description: "Save the decrypted output to a file with a default name (e.g., 'data.json' becomes 'data.decrypted.json'). This is ignored if --output is used.");
-        saveOption.AddAlias("-s");
+        Option<bool> saveOption = new("--save", "-s")
+        {
+            Description = "Save the decrypted output to a file with a default name (e.g., 'data.json' becomes 'data.decrypted.json'). This is ignored if --output is used."
+        };
 
-        Option<string?> passwordOption = new(
-            name: "--password",
-            description: "The Master Password or Export Password. If not provided, you will be prompted.");
-        passwordOption.AddAlias("-p");
+        Option<string?> passwordOption = new("--password", "-p")
+        {
+            Description = "The Master Password or Export Password. If not provided, you will be prompted."
+        };
 
-        rootCommand.AddArgument(inputFileArgument);
-        rootCommand.AddOption(includeSendsOption);
-        rootCommand.AddOption(outputFileOption);
-        rootCommand.AddOption(saveOption);
-        rootCommand.AddOption(passwordOption);
+        rootCommand.Add(inputFileArgument);
+        rootCommand.Add(includeSendsOption);
+        rootCommand.Add(outputFileOption);
+        rootCommand.Add(saveOption);
+        rootCommand.Add(passwordOption);
 
-        rootCommand.SetHandler(orchestrator.HandleDecryptionCommand,
-            inputFileArgument, includeSendsOption, outputFileOption, saveOption, passwordOption);
+        rootCommand.SetAction(parseResult => orchestrator.HandleDecryptionCommand(
+            parseResult.GetValue(inputFileArgument)!,
+            parseResult.GetValue(includeSendsOption),
+            parseResult.GetValue(outputFileOption),
+            parseResult.GetValue(saveOption),
+            parseResult.GetValue(passwordOption)));
 
         return rootCommand;
     }

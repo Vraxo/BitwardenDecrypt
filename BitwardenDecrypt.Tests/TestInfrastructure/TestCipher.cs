@@ -40,12 +40,12 @@ internal static class TestCipher
 
     public static byte[] DerivePbkdf2MasterKey(string password, string salt, int iterations)
     {
-        using Rfc2898DeriveBytes pbkdf2 = new(
+        return Rfc2898DeriveBytes.Pbkdf2(
             Encoding.UTF8.GetBytes(password),
             Encoding.UTF8.GetBytes(salt),
             iterations,
-            HashAlgorithmName.SHA256);
-        return pbkdf2.GetBytes(32);
+            HashAlgorithmName.SHA256,
+            32);
     }
 
     public static (byte[] EncryptionKey, byte[] MacKey) GetStretchedKeys(byte[] masterKey)
