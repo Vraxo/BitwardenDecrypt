@@ -1,4 +1,3 @@
-using BitwardenDecryptor.Tests.Core;
 using BitwardenDecryptor.VaultDecryption;
 using AwesomeAssertions;
 using System.Text.Json.Nodes;

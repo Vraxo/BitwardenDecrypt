@@ -1,4 +1,4 @@
-namespace BitwardenDecryptor.Tests.Core;
+namespace BitwardenDecryptor.Tests.VaultDecryption;
 
 internal sealed class TemporaryDirectory : IDisposable
 {
