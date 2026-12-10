@@ -1,35 +1,50 @@
-﻿using System.Text;
+using System.Text;
 
 namespace BitwardenDecryptor.Utils;
 
+/// <summary>
+/// Reads a secret from the keyboard without echoing it, showing one asterisk per character.
+/// </summary>
+/// <remarks>
+/// This deliberately avoids type converters and other reflection based conversion helpers
+/// (Spectre's <c>TextPrompt</c> uses them for <c>string</c> results), which keeps the
+/// Native AOT publish free of trim warnings.
+/// </remarks>
 public static class ConsolePasswordReader
 {
-    public static string ReadPassword(string prompt)
+    public static string ReadPassword(TextWriter writer)
     {
-        Console.Write(prompt);
-
         StringBuilder password = new();
 
         while (true)
         {
-            ConsoleKeyInfo keyInfo = Console.ReadKey(true);
+            ConsoleKeyInfo keyInfo = Console.ReadKey(intercept: true);
 
             if (keyInfo.Key == ConsoleKey.Enter)
             {
-                Console.WriteLine();
-                break;
+                writer.WriteLine();
+                writer.Flush();
+                return password.ToString();
             }
 
-            if (keyInfo.Key == ConsoleKey.Backspace && password.Length > 0)
+            if (keyInfo.Key == ConsoleKey.Backspace)
             {
-                password.Remove(password.Length - 1, 1);
+                if (password.Length > 0)
+                {
+                    password.Length--;
+                    writer.Write("\b \b");
+                    writer.Flush();
+                }
+
+                continue;
             }
-            else if (!char.IsControl(keyInfo.KeyChar))
+
+            if (!char.IsControl(keyInfo.KeyChar))
             {
                 password.Append(keyInfo.KeyChar);
+                writer.Write('*');
+                writer.Flush();
             }
         }
-
-        return password.ToString();
     }
 }
