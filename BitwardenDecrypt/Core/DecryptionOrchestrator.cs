@@ -38,7 +38,7 @@ public class DecryptionOrchestrator
         }
         catch (Exception ex)
         {
-            ConsoleExceptionHandler.Handle(ex, inputFile);
+            ConsoleExceptionHandler.Handle(_userInteractor, ex, inputFile);
             return 1;
         }
     }
@@ -47,6 +47,7 @@ public class DecryptionOrchestrator
     {
         _userInteractor.PrintOutputHeader(outputFile);
 
+        // Reading and parsing is fast, but validates the JSON before we ask for a password.
         JsonNode rootNode = VaultFileHandler.ReadAndParseVaultFile(inputFile);
         VaultMetadata metadata = ParseVaultMetadata(rootNode, inputFile);
 
@@ -54,8 +55,10 @@ public class DecryptionOrchestrator
             ? _userInteractor.GetPasswordFromUser(metadata)
             : password;
 
-        KeyDerivationService keyDerivationService = new(metadata, _protectedKeyDecryptor);
-        BitwardenSecrets secrets = keyDerivationService.DeriveKeys(effectivePassword);
+        // Key derivation is the one call that can take noticeable time (Argon2id/PBKDF2).
+        BitwardenSecrets secrets = _userInteractor.RunWithStatus(
+            "Deriving keys…",
+            () => new KeyDerivationService(metadata, _protectedKeyDecryptor).DeriveKeys(effectivePassword));
 
         JsonObject decryptedData = DecryptVaultData(rootNode, secrets, metadata, includeSends);
         string decryptedJson = SerializeDecryptedData(decryptedData);

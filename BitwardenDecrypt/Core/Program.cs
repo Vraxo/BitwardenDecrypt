@@ -8,8 +8,18 @@ public static class Program
 {
     public static int Main(string[] args)
     {
+        return Run(args, ConsoleUiStreams.CreateDefault());
+    }
+
+    /// <summary>
+    /// Runs the command line tool against the supplied streams. Decrypted JSON is written to
+    /// <see cref="ConsoleUiStreams.StandardOutput"/>; everything else goes to
+    /// <see cref="ConsoleUiStreams.StandardError"/>.
+    /// </summary>
+    public static int Run(string[] args, ConsoleUiStreams streams)
+    {
         IProtectedKeyDecryptor protectedKeyDecryptor = new ProtectedKeyDecryptor();
-        ConsoleUserInteractor userInteractor = new();
+        ConsoleUserInteractor userInteractor = new(streams);
 
         VaultParser vaultParser = new(
         [

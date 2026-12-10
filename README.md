@@ -51,6 +51,17 @@ dotnet run --project BitwardenDecrypt/BitwardenDecrypt.csproj -- [inputfile] [op
 
 `inputfile` defaults to `data.json`. Unless `--save` or `--output` is used, decrypted JSON is written to the terminal.
 
+Decrypted JSON is the only thing written to stdout; status messages, the password prompt and errors go to stderr.
+That means output can be piped or redirected on its own:
+
+```bash
+bitwardendecrypt data.json > vault.json
+echo "$MASTER_PASSWORD" | bitwardendecrypt data.json --save
+```
+
+Prompts are used when stdin and stderr are terminals; when either is redirected, the password is read from stdin
+and the account picker falls back to a numbered list.
+
 ```bash
 # Decrypt data.json and print the result
 dotnet run --project BitwardenDecrypt/BitwardenDecrypt.csproj

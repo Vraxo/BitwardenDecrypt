@@ -73,12 +73,16 @@ jobs:
           ls -lh out/aot/BitwardenDecrypt
           out/aot/BitwardenDecrypt --help
 
+          # Spectre.Console rendering under AOT: status/prompt output must not crash
+          # when stderr is not a terminal.
           set +e
-          out/aot/BitwardenDecrypt does-not-exist.json > /dev/null
+          out/aot/BitwardenDecrypt does-not-exist.json 2> out/error.txt > out/out.txt
           missing_code=$?
           set -e
           echo "exit code for a missing input file: $missing_code"
           test "$missing_code" -eq 1
+          grep -q "ERROR:" out/error.txt
+          test ! -s out/out.txt
 
       - name: Decrypt a synthetic vault with the native binary
         shell: bash
@@ -89,6 +93,12 @@ jobs:
           out/aot/BitwardenDecrypt out/export.json --password "test password" --output out/decrypted.json
           grep -q "AOT-SMOKE-TEST-SENTINEL" out/decrypted.json
           echo "end-to-end decryption under Native AOT: OK"
+
+          # Decrypted JSON alone on stdout when the password comes from stdin.
+          echo "test password" | out/aot/BitwardenDecrypt out/export.json > out/stdout.json 2> /dev/null
+          grep -q "AOT-SMOKE-TEST-SENTINEL" out/stdout.json
+          python3 -c "import json;json.load(open('out/stdout.json'))"
+          echo "stdout stays machine readable: OK"
 
           set +e
           out/aot/BitwardenDecrypt out/export.json --password "wrong password" --output out/bad.json > /dev/null 2>&1
