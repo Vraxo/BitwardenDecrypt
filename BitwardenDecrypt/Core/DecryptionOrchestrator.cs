@@ -1,4 +1,4 @@
-﻿using BitwardenDecryptor.Core.VaultParsing;
+using BitwardenDecryptor.Core.VaultParsing;
 using BitwardenDecryptor.Exceptions;
 using BitwardenDecryptor.Models;
 using System.Text.Encodings.Web;
@@ -25,17 +25,21 @@ public class DecryptionOrchestrator
         _vaultParser = vaultParser;
     }
 
-    public void HandleDecryptionCommand(string inputFile, bool includeSends, string? outputFile, bool save, string? password)
+    /// <summary>
+    /// Runs the decryption command and returns the process exit code: 0 on success, 1 on failure.
+    /// </summary>
+    public int HandleDecryptionCommand(string inputFile, bool includeSends, string? outputFile, bool save, string? password)
     {
         try
         {
             string? finalOutputFile = VaultFileHandler.DetermineOutputFile(inputFile, outputFile, save);
             RunDecryption(inputFile, includeSends, finalOutputFile, password);
+            return 0;
         }
         catch (Exception ex)
         {
             ConsoleExceptionHandler.Handle(ex, inputFile);
-            Environment.ExitCode = 1;
+            return 1;
         }
     }
 

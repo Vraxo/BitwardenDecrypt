@@ -31,6 +31,16 @@ The test suite uses synthetic vault data and does not require real credentials.
 dotnet test BitwardenDecrypt.Tests/BitwardenDecrypt.Tests.csproj
 ```
 
+## 📦 Publish
+
+The tool is Native AOT enabled, so publishing produces a self-contained native executable that runs without the .NET runtime installed. A runtime identifier is required, and on Linux the AOT prerequisites are `clang` and `zlib1g-dev`.
+
+```bash
+dotnet publish BitwardenDecrypt/BitwardenDecrypt.csproj -c Release -r linux-x64 -o out/bitwardendecrypt
+```
+
+Replace `linux-x64` with the target runtime identifier (`win-x64`, `osx-arm64`, `osx-x64`). The executable is `out/bitwardendecrypt/BitwardenDecrypt`.
+
 ## 🚀 Usage
 
 Run from the repository root:

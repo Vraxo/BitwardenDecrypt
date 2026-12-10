@@ -41,3 +41,59 @@ jobs:
 
       - name: Build and test
         run: dotnet test BitwardenDecrypt.Tests/BitwardenDecrypt.Tests.csproj --configuration Release --no-restore --nologo --verbosity minimal
+
+  publish-aot:
+    name: Native AOT publish (linux-x64)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
+      - name: Setup .NET 11
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+          cache: true
+          cache-dependency-path: '**/*.csproj'
+
+      - name: Install AOT prerequisites
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends clang zlib1g-dev
+
+      - name: Publish
+        run: dotnet publish BitwardenDecrypt/BitwardenDecrypt.csproj --configuration Release --runtime linux-x64 --output out/aot
+
+      - name: Smoke test native binary
+        shell: bash
+        run: |
+          set -euo pipefail
+          ls -lh out/aot/BitwardenDecrypt
+          out/aot/BitwardenDecrypt --help
+
+          set +e
+          out/aot/BitwardenDecrypt does-not-exist.json > /dev/null
+          missing_code=$?
+          set -e
+          echo "exit code for a missing input file: $missing_code"
+          test "$missing_code" -eq 1
+
+      - name: Decrypt a synthetic vault with the native binary
+        shell: bash
+        run: |
+          set -euo pipefail
+          dotnet run tools/make-fixture.cs -- out/export.json
+
+          out/aot/BitwardenDecrypt out/export.json --password "test password" --output out/decrypted.json
+          grep -q "AOT-SMOKE-TEST-SENTINEL" out/decrypted.json
+          echo "end-to-end decryption under Native AOT: OK"
+
+          set +e
+          out/aot/BitwardenDecrypt out/export.json --password "wrong password" --output out/bad.json > /dev/null 2>&1
+          wrong_code=$?
+          set -e
+          echo "exit code for a wrong password: $wrong_code"
+          test "$wrong_code" -eq 1
+          test ! -f out/bad.json
